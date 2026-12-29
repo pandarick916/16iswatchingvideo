@@ -10,11 +10,7 @@
   .modes { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
   .mode { position: relative; padding: 24px 24px 22px; border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(20, 47, 75, .86), rgba(11, 30, 50, .86)); box-shadow: 0 20px 48px rgba(0,0,0,.25); min-height: 448px; }
   .mode.recommended { border-color: rgba(77, 215, 245, .35); }
-  .mode .tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .mode .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); display: block; }
-  .mode:nth-child(2) .tag i { background: var(--pink); }
-  .mode:nth-child(3) .tag i { background: var(--green); }
-  .mode h2 { font-size: 30px; margin: 16px 0 8px; letter-spacing: -0.025em; }
+  .mode h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.025em; }
   .mode p { font-size: 14px; line-height: 1.5; color: #a9bfd6; margin: 0 0 18px; min-height: 65px; }
   .meter { margin: 0 0 16px; }
   .meter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12px; color: #8fa8c2; }
@@ -44,14 +40,13 @@
     <div class="meta">DOCS / VISUAL MODES</div>
   </div>
   <div class="heading">
-    <div><div class="eyebrow">Choose the evidence budget</div><h1>Three ways to look.</h1></div>
+    <div><h1>Three ways to look.</h1></div>
     <p class="lead">The skill never silently decides what leaves your machine. Pick the mode that fits the question and the sensitivity of the media.</p>
   </div>
   <div class="modes">
     <div class="mode card">
-      <div class="tag"><i></i> cheapest</div>
       <h2>keyframes</h2>
-      <p>Scene + interval candidates are quality-checked, then sent as small image batches. Great for slides, UI states and talking-head visuals.</p>
+      <p><b>Cheapest.</b> Scene + interval candidates are quality-checked, then sent as small image batches. Great for slides, UI states and talking-head visuals.</p>
       <div class="meter">
         <div class="meter-row"><span class="label">tokens</span><div class="bar cost"><span></span></div></div>
         <div class="meter-row"><span class="label">coverage</span><div class="bar cov"><span></span></div></div>
@@ -60,9 +55,8 @@
       <div class="best"><b>Best for</b> slides · screens · framework diagrams</div>
     </div>
     <div class="mode card">
-      <div class="tag"><i></i> highest coverage</div>
       <h2>full-video</h2>
-      <p>A 720p H.264 proxy with AAC audio, split into continuous chunks up to ten minutes, so the model can see the whole source.</p>
+      <p><b>Highest coverage.</b> A 720p H.264 proxy with AAC audio, split into continuous chunks up to ten minutes, so the model can see the whole source.</p>
       <div class="meter">
         <div class="meter-row"><span class="label">tokens</span><div class="bar cost"><span></span></div></div>
         <div class="meter-row"><span class="label">coverage</span><div class="bar cov"><span></span></div></div>
@@ -71,9 +65,8 @@
       <div class="best"><b>Best for</b> short dense footage · motion fidelity</div>
     </div>
     <div class="mode card recommended">
-      <div class="tag"><i></i> recommended balance</div>
       <h2>agent-clips</h2>
-      <p>First a text model reads the timed transcript, caption and scene index to pick clips. Then only those bounded clips are sent as video.</p>
+      <p><b>Recommended balance.</b> First a text model reads the timed transcript, caption and scene index to pick clips. Then only those bounded clips are sent as video.</p>
       <div class="meter">
         <div class="meter-row"><span class="label">tokens</span><div class="bar cost"><span></span></div></div>
         <div class="meter-row"><span class="label">coverage</span><div class="bar cov"><span></span></div></div>

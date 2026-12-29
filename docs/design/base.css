@@ -33,17 +33,6 @@ body {
     radial-gradient(900px 540px at 4% 100%, rgba(106, 167, 255, 0.12), transparent 62%),
     linear-gradient(160deg, #07111f 0%, #081728 52%, #06101d 100%);
 }
-.sheet::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(160, 200, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(160, 200, 255, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 85%);
-  pointer-events: none;
-}
 .topbar {
   position: relative;
   z-index: 2;
@@ -72,9 +61,10 @@ body {
   content: "";
   position: absolute;
   top: 10px; left: 13px;
-  border-left: 13px solid #07111f;
-  border-top: 9px solid transparent;
-  border-bottom: 9px solid transparent;
+  width: 13px;
+  height: 18px;
+  background: #07111f;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .meta {
   font-family: var(--mono);

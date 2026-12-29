@@ -33,11 +33,11 @@
   .wave i { display: block; flex: 1; border-radius: 4px; background: linear-gradient(to top, #4dd7f5, #6aa7ff); opacity: .9; }
   .frame.transcript { left: 0; bottom: 96px; width: 460px; padding: 22px 24px; transform: rotate(-2.2deg); }
   .window-bar { display: flex; align-items: center; gap: 7px; margin-bottom: 16px; }
-  .window-bar span { width: 9px; height: 9px; border-radius: 50%; background: #38506b; }
-  .window-bar span:nth-child(1) { background: #ff6b6b; }
-  .window-bar span:nth-child(2) { background: #ffc66d; }
-  .window-bar span:nth-child(3) { background: #62e0ab; }
-  .window-bar .name { margin-left: 8px; font-family: var(--mono); font-size: 13px; color: #8fa9c5; }
+  .window-bar .dot { width: 9px; height: 9px; border-radius: 50%; background: #38506b; }
+  .window-bar .dot:nth-child(1) { background: #ff6b6b; }
+  .window-bar .dot:nth-child(2) { background: #ffc66d; }
+  .window-bar .dot:nth-child(3) { background: #62e0ab; }
+  .window-bar .name { margin-left: 8px; font-family: var(--mono); font-size: 13px; color: #c7d9ea; }
   .t-line { display: flex; gap: 12px; margin: 0 0 13px; font-size: 15px; line-height: 1.45; color: #d7e8fa; }
   .t-line .ts { font-family: var(--mono); font-size: 12px; color: #4dd7f5; padding-top: 3px; min-width: 54px; }
   .t-line .txt { flex: 1; }
@@ -58,7 +58,6 @@
   </div>
   <div class="hero">
     <div>
-      <div class="eyebrow">Video → Evidence</div>
       <h1>16is<span class="accent">watching</span>video</h1>
       <p class="tagline">Turn any video into timestamped, auditable evidence.</p>
       <p class="sub">Captions, local speech-to-text, quality-checked frames, and consent-gated visual analysis — in one reproducible pipeline.</p>
@@ -82,7 +81,7 @@
         </div>
       </div>
       <div class="frame transcript">
-        <div class="window-bar"><span></span><span></span><span></span><span class="name">multimodal_transcript.md</span></div>
+        <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="name">multimodal_transcript.md</span></div>
         <div class="t-line"><span class="ts">00:01.5</span><span class="txt"><b>Egyptian Blue + Stone Blue</b> feels right <span class="tag">FRAME</span></span></div>
         <div class="t-line"><span class="ts">00:03.0</span><span class="txt">“But add a touch of scarlet…” <span class="tag">SPEECH</span></span></div>
         <div class="t-line"><span class="ts">00:04.5</span><span class="txt"><b>#EB2F33</b> lands on the call to action <span class="tag">OBSERVED</span></span></div>
