@@ -199,6 +199,12 @@ See [`references/operations.md`](references/operations.md) for the complete arti
 
 See [`references/security.md`](references/security.md) for the full privacy model.
 
+## Lineage and originality
+
+This repository is a **derivative work** based on the MIT-licensed `video-downloader` skill in [kangarooking/kangarooking-skills](https://github.com/kangarooking/kangarooking-skills) at commit `34a403ed2040c5977f17fbaee9e6249b70d954bc`. The upstream attribution and MIT terms are retained in [`NOTICE.md`](NOTICE.md) and [`LICENSE`](LICENSE).
+
+Our original additions include the documentation and 120-source research library, the English README and diagrams, the 42-test suite, and new modules for environment diagnostics, generic yt-dlp fallback, retry helpers, config ownership, keyframe quality scoring, local faster-whisper integration, hierarchical clip selection, local subtitle ingestion and the public-upload consent gate. The measured provenance audit is in [`docs/ORIGINALITY.md`](docs/ORIGINALITY.md): the upstream comparison found 30/30 files byte-identical in the pre-upgrade snapshot and 87.8% weighted line similarity in the current public repo. **This is an enhanced derivative, not a clean-room rewrite.** A from-scratch rewrite (or explicit upstream permission) is required before it can honestly be presented as wholly original.
+
 ## Research
 
 This project is backed by a survey of **120 unique primary sources** across acquisition, speech, visual understanding, long-video orchestration, reliability, security and licensing.
@@ -243,6 +249,7 @@ Live cloud calls are not part of the default suite; they require credentials and
 │   └── design/              HTML sources + render script for the diagrams
 ├── tests/                   unittest suite (no mandatory test dependencies)
 ├── .github/workflows/       CI
+├── NOTICE.md                upstream attribution and derivative notice
 ├── LICENSE                  MIT
 └── README.md
 ```
@@ -262,6 +269,6 @@ Issues and focused pull requests are welcome. Run the test suite before opening 
 
 ## License
 
-[MIT](LICENSE) © 2026 16iswatchingvideo contributors.
+[MIT](LICENSE) © 2026 16iswatchingvideo contributors. Portions © 2026 kangarooking, used under the upstream MIT license. See [`NOTICE.md`](NOTICE.md) for attribution and [`docs/ORIGINALITY.md`](docs/ORIGINALITY.md) for the provenance audit.
 
 Third-party product and service names are used only for identification and integration. The public distribution intentionally does not include access-controlled-platform adapters.
