@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  .heading { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 60px; margin: 44px 0 34px; }
+  h1 { font-size: 62px; line-height: 1.04; margin: 14px 0 0; letter-spacing: -0.035em; }
+  .lead { max-width: 580px; font-size: 21px; line-height: 1.5; color: var(--muted); margin: 0; }
+  .inputs { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .input { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-radius: 16px; border: 1px solid var(--line); background: rgba(12, 31, 52, .78); }
+  .input .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: rgba(106, 167, 255, .13); color: var(--blue); font-family: var(--mono); font-size: 16px; font-weight: 700; }
+  .input .title { font-size: 18px; font-weight: 700; }
+  .input .desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .flow { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; height: 44px; margin: 0 4px; color: rgba(159, 181, 204, .65); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .flow .line { height: 1px; background: var(--line-strong); flex: 1; }
+  .flow .arrow { color: var(--cyan); font-size: 18px; }
+  .lanes { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1.12fr 1.35fr 1.2fr; gap: 18px; }
+  .lane { padding: 24px 24px 22px; min-height: 398px; }
+  .lane-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .lane-head .step { font-family: var(--mono); font-size: 12px; color: #07111f; background: var(--cyan); border-radius: 7px; padding: 4px 7px; font-weight: 700; }
+  .lane-head h2 { font-size: 23px; margin: 0; letter-spacing: -0.02em; }
+  .lane-head .tag { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .lane p { font-size: 14px; line-height: 1.55; color: #adc1d6; margin: 0 0 16px; }
+  .items { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .items li { position: relative; padding: 11px 12px 11px 30px; border-radius: 11px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); font-size: 14px; line-height: 1.38; color: #d6e4f5; }
+  .items li::before { content: ""; position: absolute; left: 13px; top: 17px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+  .lane.speech li::before { background: var(--pink); }
+  .lane.visual li::before { background: var(--cyan); }
+  .lane.trust li::before { background: var(--amber); }
+  .items li b { color: #fff; font-weight: 650; }
+  .items li small { display: block; color: #8fa8c2; font-size: 12px; margin-top: 3px; }
+  .output { position: relative; z-index: 2; margin-top: 22px; padding: 22px 26px; display: flex; align-items: center; gap: 24px; border-radius: 20px; border: 1px solid rgba(98, 224, 171, .28); background: linear-gradient(100deg, rgba(18, 48, 67, .95), rgba(13, 34, 54, .94)); }
+  .output .label { min-width: 150px; }
+  .output .label .eyebrow { color: var(--green); }
+  .output .label div:last-child { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .out-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .out-chip { font-family: var(--mono); font-size: 13px; color: #d8eaff; padding: 8px 11px; border-radius: 9px; border: 1px solid rgba(180, 214, 255, .16); background: rgba(4, 16, 29, .32); }
+  .out-chip.final { color: #07111f; background: var(--green); border-color: transparent; font-weight: 700; }
+  .note { position: relative; z-index: 2; margin-top: 16px; display: flex; justify-content: space-between; font-size: 13px; color: #829bb5; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="topbar">
+    <div class="brand"><span class="mark"></span> 16iswatchingvideo</div>
+    <div class="meta">DOCS / ARCHITECTURE</div>
+  </div>
+  <div class="heading">
+    <div><div class="eyebrow">System design</div><h1>One pipeline,<br>four clear responsibilities.</h1></div>
+    <p class="lead">Media is acquired once. Speech and vision are extracted as separate evidence tracks. Every cloud transfer is planned and gated before it happens.</p>
+  </div>
+  <div class="inputs">
+    <div class="input"><div class="ico">URL</div><div><div class="title">Video URL</div><div class="desc">yt-dlp-supported pages &amp; platform adapters</div></div></div>
+    <div class="input"><div class="ico">▶</div><div><div class="title">Local media</div><div class="desc">MP4, MOV, MKV, WebM, AVI</div></div></div>
+    <div class="input"><div class="ico">SRT</div><div><div class="title">Timed subtitles</div><div class="desc">User-supplied SRT / VTT / ASS</div></div></div>
+  </div>
+  <div class="flow"><span>source</span><span class="line"></span><span class="arrow">↓</span><span class="line"></span><span>evidence</span><span class="arrow">↓</span></div>
+  <div class="lanes">
+    <div class="lane card">
+      <div class="lane-head"><span class="step">01</span><h2>Acquire</h2><span class="tag">providers</span></div>
+      <p>Turn a source into a local media file plus a clean, portable metadata record.</p>
+      <ul class="items">
+        <li><b>Platform adapters</b><small>Douyin · Bilibili · YouTube · Xiaohongshu</small></li>
+        <li><b>Generic yt-dlp fallback</b><small>any supported HTTP(S) page</small></li>
+        <li><b>Quality policy</b><small>prefer exact 1080p → best available</small></li>
+        <li><b>Sanitized metadata</b><small>signed URLs &amp; secrets never persisted</small></li>
+      </ul>
+    </div>
+    <div class="lane card speech">
+      <div class="lane-head"><span class="step">02</span><h2>Speech</h2><span class="tag">timed text</span></div>
+      <p>Build a transcript from real timed evidence, not guessed alignment.</p>
+      <ul class="items">
+        <li><b>Platform captions</b><small>human-labelled before automatic</small></li>
+        <li><b>faster-whisper</b><small>VAD · word timestamps · CPU fallback</small></li>
+        <li><b>Cloud or local fallback</b><small>SiliconFlow / Whisper CLI</small></li>
+        <li><b>One normalized timeline</b><small>transcript.segments.jsonl</small></li>
+      </ul>
+    </div>
+    <div class="lane card visual">
+      <div class="lane-head"><span class="step">03</span><h2>Visual</h2><span class="tag">evidence modes</span></div>
+      <p>Pick the right visual budget, then produce inspectable, bounded evidence.</p>
+      <ul class="items">
+        <li><b>Quality-checked keyframes</b><small>scene + interval candidates → sharpness / contrast gate</small></li>
+        <li><b>Full-video proxy</b><small>720p · 12 fps · continuous chunks</small></li>
+        <li><b>Agent-selected clips</b><small>timed transcript → selection → deterministic merge</small></li>
+        <li><b>Long transcripts</b><small>hierarchical windows above 30k prompt chars</small></li>
+      </ul>
+    </div>
+    <div class="lane card trust">
+      <div class="lane-head"><span class="step">04</span><h2>Trust</h2><span class="tag">by design</span></div>
+      <p>Make cost, consent, failure and provenance explicit rather than implicit.</p>
+      <ul class="items">
+        <li><b>Plan before upload</b><small>exact files, bytes, seconds and limits</small></li>
+        <li><b>Explicit consent gates</b><small>cloud upload · separate public hosting</small></li>
+        <li><b>Integrity-checked caches</b><small>source fingerprints + SHA-256 envelopes</small></li>
+        <li><b>Honest states</b><small>done · planned · partial · skipped · failed</small></li>
+      </ul>
+    </div>
+  </div>
+  <div class="output">
+    <div class="label"><div class="eyebrow">Handoff</div><div>plain text + evidence</div></div>
+    <div class="out-chips">
+      <span class="out-chip final">multimodal_transcript.md</span>
+      <span class="out-chip">transcript.segments.jsonl</span>
+      <span class="out-chip">frames.jsonl</span>
+      <span class="out-chip">visual_notes.jsonl</span>
+      <span class="out-chip">vision_plan.json</span>
+      <span class="out-chip">clip_selection.json</span>
+      <span class="out-chip">timings.json</span>
+    </div>
+  </div>
+  <div class="note"><span>Optional cloud providers: Doubao / LongCat vision · SiliconFlow speech</span><span>No mandatory cloud key for local ASR + local-only runs</span></div>
+</div>
+</body>
+</html>

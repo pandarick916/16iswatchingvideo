@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  .heading { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; margin: 40px 0 34px; }
+  h1 { font-size: 60px; line-height: 1.04; margin: 12px 0 0; letter-spacing: -0.035em; }
+  .lead { max-width: 560px; font-size: 19px; line-height: 1.45; color: var(--muted); margin: 0; }
+  .steps { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .step { position: relative; min-height: 324px; padding: 20px 18px 18px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(20, 47, 75, .86), rgba(11, 30, 50, .86)); box-shadow: 0 18px 40px rgba(0,0,0,.24); }
+  .step:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--cyan); font-size: 18px; font-weight: 700; z-index: 3; }
+  .step .num { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(106, 167, 255, .13); border: 1px solid rgba(106, 167, 255, .25); color: var(--blue); font-family: var(--mono); font-size: 14px; font-weight: 700; }
+  .step h3 { font-size: 20px; margin: 18px 0 9px; letter-spacing: -0.015em; }
+  .step p { font-size: 13.5px; line-height: 1.5; color: #a9bfd6; margin: 0; }
+  .step .foot { position: absolute; left: 18px; right: 18px; bottom: 16px; font-family: var(--mono); font-size: 13px; color: #8ca5be; letter-spacing: .03em; padding-top: 10px; border-top: 1px solid rgba(180, 214, 255, .12); }
+  .step:nth-child(2) .num { color: var(--pink); background: rgba(255, 118, 184, .11); border-color: rgba(255, 118, 184, .22); }
+  .step:nth-child(3) .num { color: var(--cyan); background: rgba(77, 215, 245, .10); border-color: rgba(77, 215, 245, .22); }
+  .step:nth-child(4) .num { color: var(--green); background: rgba(98, 224, 171, .10); border-color: rgba(98, 224, 171, .22); }
+  .step:nth-child(5) .num { color: var(--amber); background: rgba(255, 198, 109, .10); border-color: rgba(255, 198, 109, .22); }
+  .band { position: relative; z-index: 2; margin-top: 26px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 20px; }
+  .panel { padding: 20px 24px; border-radius: 18px; border: 1px solid var(--line); background: rgba(12, 31, 52, .78); }
+  .panel .k { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+  .panel .d { font-size: 13px; line-height: 1.5; color: #9fb5cc; }
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+  .chip { font-family: var(--mono); font-size: 12px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); color: #d2e6fb; }
+  .chip.done { border-color: rgba(98, 224, 171, .35); color: var(--green); }
+  .chip.plan { border-color: rgba(106, 167, 255, .35); color: var(--blue); }
+  .chip.part { border-color: rgba(255, 198, 109, .35); color: var(--amber); }
+  .chip.fail { border-color: rgba(255, 100, 100, .35); color: var(--red); }
+  .chip.skip { border-color: rgba(159, 181, 204, .35); color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="topbar">
+    <div class="brand"><span class="mark"></span> 16iswatchingvideo</div>
+    <div class="meta">DOCS / WORKFLOW</div>
+  </div>
+  <div class="heading">
+    <div><div class="eyebrow">One run, six stages</div><h1>From a link to a<br>source you can quote.</h1></div>
+    <p class="lead">Each stage writes something inspectable. Nothing reaches a paid model until the exact upload is planned and confirmed.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <span class="num">01</span><h3>Acquire</h3>
+      <p>Resolve a URL or local file into media, portable metadata, captions and a stable output folder.</p>
+      <div class="foot">providers · yt-dlp · ffprobe</div>
+    </div>
+    <div class="step">
+      <span class="num">02</span><h3>Transcribe</h3>
+      <p>Use a supplied subtitle file, platform captions, local faster-whisper, or an explicitly chosen cloud ASR.</p>
+      <div class="foot">segments.jsonl · optional words[]</div>
+    </div>
+    <div class="step">
+      <span class="num">03</span><h3>Choose</h3>
+      <p>Pick the evidence budget: keyframes, a full-video proxy, or Agent-selected clips from timed speech.</p>
+      <div class="foot">keyframes · full-video · agent-clips</div>
+    </div>
+    <div class="step">
+      <span class="num">04</span><h3>Consent</h3>
+      <p>Write a plan with exact files, bytes, seconds and limits. Require confirmation; public hosting has its own gate.</p>
+      <div class="foot">--confirm-cloud-upload → confirm</div>
+    </div>
+    <div class="step">
+      <span class="num">05</span><h3>Analyze</h3>
+      <p>Send only the approved payload to Doubao or LongCat. Bound concurrency, checkpoint chunks, keep source order.</p>
+      <div class="foot">visual_notes.jsonl · timings.json</div>
+    </div>
+    <div class="step">
+      <span class="num">06</span><h3>Handoff</h3>
+      <p>Join speech, visual observations, gaps and evidence references into one plain-text Markdown handoff.</p>
+      <div class="foot">multimodal_transcript.md</div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="panel">
+      <div class="k">Every run declares its state.</div>
+      <div class="d">Do not infer success from files alone. Check the overall status, speech status, vision status and error list.</div>
+      <div class="chips"><span class="chip done">done</span><span class="chip plan">planned</span><span class="chip part">partial</span><span class="chip skip">skipped</span><span class="chip fail">failed</span></div>
+    </div>
+    <div class="panel">
+      <div class="k">Local-first by default.</div>
+      <div class="d">Local media + faster-whisper + planning mode needs no cloud key. Cloud ASR, vision and public hosting are explicit choices, each with its own visible boundary.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

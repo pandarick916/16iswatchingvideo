@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  .heading { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 50px; margin: 40px 0 32px; }
+  h1 { font-size: 58px; line-height: 1.04; margin: 12px 0 0; letter-spacing: -0.035em; }
+  .lead { max-width: 540px; font-size: 19px; line-height: 1.45; color: var(--muted); margin: 0; }
+  .modes { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .mode { position: relative; padding: 24px 24px 22px; border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(20, 47, 75, .86), rgba(11, 30, 50, .86)); box-shadow: 0 20px 48px rgba(0,0,0,.25); min-height: 448px; }
+  .mode.recommended { border-color: rgba(77, 215, 245, .35); }
+  .mode .tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .mode .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); display: block; }
+  .mode:nth-child(2) .tag i { background: var(--pink); }
+  .mode:nth-child(3) .tag i { background: var(--green); }
+  .mode h2 { font-size: 30px; margin: 16px 0 8px; letter-spacing: -0.025em; }
+  .mode p { font-size: 14px; line-height: 1.5; color: #a9bfd6; margin: 0 0 18px; min-height: 65px; }
+  .meter { margin: 0 0 16px; }
+  .meter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12px; color: #8fa8c2; }
+  .meter-row .label { width: 76px; }
+  .bar { flex: 1; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
+  .mode:nth-child(2) .bar span { background: var(--pink); }
+  .mode:nth-child(3) .bar span { background: var(--green); }
+  .mode:nth-child(1) .bar.cost span { width: 32%; } .mode:nth-child(1) .bar.cov span { width: 52%; }
+  .mode:nth-child(2) .bar.cost span { width: 92%; } .mode:nth-child(2) .bar.cov span { width: 100%; }
+  .mode:nth-child(3) .bar.cost span { width: 56%; } .mode:nth-child(3) .bar.cov span { width: 72%; }
+  .mode ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+  .mode li { font-size: 13px; line-height: 1.4; color: #d1e1f4; padding-left: 16px; position: relative; }
+  .mode li::before { content: "—"; position: absolute; left: 0; color: #7b94ae; }
+  .mode .best { position: absolute; left: 24px; right: 24px; bottom: 20px; border-top: 1px solid rgba(180, 214, 255, .12); padding-top: 12px; font-size: 12px; color: #8fa8c2; }
+  .mode .best b { color: #dcecff; font-weight: 650; }
+  .bottom { position: relative; z-index: 2; margin-top: 22px; display: flex; align-items: center; gap: 18px; padding: 17px 22px; border-radius: 16px; border: 1px solid rgba(98, 224, 171, .25); background: rgba(12, 34, 49, .82); }
+  .bottom .mark { width: 32px; height: 32px; border-radius: 9px; background: var(--green); color: #07111f; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex: none; }
+  .bottom .txt { font-size: 15px; line-height: 1.45; color: #c7d9ec; }
+  .bottom .txt b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="topbar">
+    <div class="brand"><span class="mark"></span> 16iswatchingvideo</div>
+    <div class="meta">DOCS / VISUAL MODES</div>
+  </div>
+  <div class="heading">
+    <div><div class="eyebrow">Choose the evidence budget</div><h1>Three ways to look.</h1></div>
+    <p class="lead">The skill never silently decides what leaves your machine. Pick the mode that fits the question and the sensitivity of the media.</p>
+  </div>
+  <div class="modes">
+    <div class="mode card">
+      <div class="tag"><i></i> cheapest</div>
+      <h2>keyframes</h2>
+      <p>Scene + interval candidates are quality-checked, then sent as small image batches. Great for slides, UI states and talking-head visuals.</p>
+      <div class="meter">
+        <div class="meter-row"><span class="label">tokens</span><div class="bar cost"><span></span></div></div>
+        <div class="meter-row"><span class="label">coverage</span><div class="bar cov"><span></span></div></div>
+      </div>
+      <ul><li>Quality gate: sharpness, contrast, exposure</li><li>Nearby-frame refinement for poor picks</li><li>Can miss motion &amp; unsampled moments</li></ul>
+      <div class="best"><b>Best for</b> slides · screens · framework diagrams</div>
+    </div>
+    <div class="mode card">
+      <div class="tag"><i></i> highest coverage</div>
+      <h2>full-video</h2>
+      <p>A 720p H.264 proxy with AAC audio, split into continuous chunks up to ten minutes, so the model can see the whole source.</p>
+      <div class="meter">
+        <div class="meter-row"><span class="label">tokens</span><div class="bar cost"><span></span></div></div>
+        <div class="meter-row"><span class="label">coverage</span><div class="bar cov"><span></span></div></div>
+      </div>
+      <ul><li>Compression can hide tiny text</li><li>Provider-side sampling is not frame-by-frame</li><li>Local 480 MB proxy safety cap</li></ul>
+      <div class="best"><b>Best for</b> short dense footage · motion fidelity</div>
+    </div>
+    <div class="mode card recommended">
+      <div class="tag"><i></i> recommended balance</div>
+      <h2>agent-clips</h2>
+      <p>First a text model reads the timed transcript, caption and scene index to pick clips. Then only those bounded clips are sent as video.</p>
+      <div class="meter">
+        <div class="meter-row"><span class="label">tokens</span><div class="bar cost"><span></span></div></div>
+        <div class="meter-row"><span class="label">coverage</span><div class="bar cov"><span></span></div></div>
+      </div>
+      <ul><li>Long prompts split automatically above 30k chars</li><li>Exact clip sizes and duration shown before upload</li><li>Two cloud stages: selection, then clip analysis</li></ul>
+      <div class="best"><b>Best for</b> talks · tutorials · long narrative videos</div>
+    </div>
+  </div>
+  <div class="bottom"><div class="mark">!</div><div class="txt"><b>Consent is explicit.</b> Cloud uploads need confirmation. Video sent to LongCat through temporary public hosting needs a separate public-upload flag — even in automation.</div></div>
+  <div class="footer-note"><span>keyframes → lowest cost</span><span>full-video → full coverage</span><span>agent-clips → balanced</span></div>
+</div>
+</body>
+</html>
