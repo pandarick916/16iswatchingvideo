@@ -20,7 +20,6 @@ PAGES = {
     "hero": (1600, 900),
     "architecture": (1800, 1100),
     "workflow": (1800, 900),
-    "modes": (1600, 950),
     "outputs": (1600, 950),
 }
 CHROME_CANDIDATES = [

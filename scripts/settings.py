@@ -21,8 +21,3 @@ def config_dir() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME")
     root = Path(base).expanduser() if base else Path.home() / ".config"
     return root / APP_NAME
-
-
-def env_file() -> Path:
-    return config_dir() / "env"
-

@@ -8,8 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from artifact_metadata import redact_error_text, sanitize_metadata_tree
-from asr_config import load_saved_environment
-from settings import config_dir, env_file
+from settings import config_dir
 
 
 class MetadataAndConfigTests(unittest.TestCase):
@@ -40,25 +39,11 @@ class MetadataAndConfigTests(unittest.TestCase):
         try:
             os.environ["WATCH16_CONFIG_DIR"] = r"D:\tmp\watch16"
             self.assertEqual(str(config_dir()), r"D:\tmp\watch16")
-            self.assertEqual(env_file().name, "env")
         finally:
             if previous is None:
                 os.environ.pop("WATCH16_CONFIG_DIR", None)
             else:
                 os.environ["WATCH16_CONFIG_DIR"] = previous
-
-    def test_saved_siliconflow_key_loads_without_executing_shell(self):
-        previous = os.environ.pop("SILICONFLOW_API_KEY", None)
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                path = Path(tmp) / "env"
-                path.write_text("export SILICONFLOW_API_KEY='test-key-value'\n", encoding="utf-8")
-                load_saved_environment(path)
-                self.assertEqual(os.environ.get("SILICONFLOW_API_KEY"), "test-key-value")
-        finally:
-            os.environ.pop("SILICONFLOW_API_KEY", None)
-            if previous is not None:
-                os.environ["SILICONFLOW_API_KEY"] = previous
 
 
 if __name__ == "__main__":

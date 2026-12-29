@@ -17,7 +17,8 @@ The test suite has no mandatory third-party test dependencies. `ffmpeg` and `ffp
 - Add a regression test for every behavioral change.
 - Keep provider code behind the registry in `scripts/providers/`; do not add site-specific logic to the orchestration root.
 - Never add real credentials, cookies, private media, user paths or raw provider dumps to fixtures or docs.
-- Preserve the evidence contract: no invented timestamps, no silent cloud uploads, no status inflation.
+- Preserve the evidence contract: no invented timestamps, no implicit uploads, no status inflation.
+- This project is local-only; do not add cloud provider integrations or API-key requirements.
 - The public distribution intentionally excludes access-controlled-platform adapters. Please do not add bypasses, DRM circumventions or private-API scraping.
 - Update the relevant `references/*.md` file when you change a documented behavior.
 

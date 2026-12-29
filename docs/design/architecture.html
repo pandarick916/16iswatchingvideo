@@ -46,54 +46,54 @@
     <div class="meta">DOCS / ARCHITECTURE</div>
   </div>
   <div class="heading">
-    <div><h1>One pipeline,<br>four clear responsibilities.</h1></div>
-    <p class="lead">Media is acquired once. Speech and vision are extracted as separate evidence tracks. Every cloud transfer is planned and gated before it happens.</p>
+    <div><h1>One pipeline,<br>four local responsibilities.</h1></div>
+    <p class="lead">Media is acquired once. Speech and keyframes stay on disk as separate evidence tracks. Nothing is uploaded for analysis.</p>
   </div>
   <div class="inputs">
-    <div class="input"><div class="ico">URL</div><div><div class="title">Video URL</div><div class="desc">yt-dlp-supported pages &amp; platform adapters</div></div></div>
+    <div class="input"><div class="ico">URL</div><div><div class="title">Video URL</div><div class="desc">yt-dlp-supported pages &amp; platform routes</div></div></div>
     <div class="input"><div class="ico">▶</div><div><div class="title">Local media</div><div class="desc">MP4, MOV, MKV, WebM, AVI</div></div></div>
     <div class="input"><div class="ico">SRT</div><div><div class="title">Timed subtitles</div><div class="desc">User-supplied SRT / VTT / ASS</div></div></div>
   </div>
-  <div class="flow"><span>source</span><span class="line"></span><span class="arrow">↓</span><span class="line"></span><span>evidence</span><span class="arrow">↓</span></div>
+  <div class="flow"><span>source</span><span class="line"></span><span class="arrow">↓</span><span class="line"></span><span>local evidence</span><span class="arrow">↓</span></div>
   <div class="lanes">
     <div class="lane card">
       <div class="lane-head"><h2>Acquire</h2><span class="tag">providers</span></div>
       <p>Turn a source into a local media file plus a clean, portable metadata record.</p>
       <ul class="items">
-        <li><b>Platform adapters</b><small>Douyin · Bilibili · YouTube · Xiaohongshu</small></li>
-        <li><b>Generic yt-dlp fallback</b><small>any supported HTTP(S) page</small></li>
+        <li><b>Platform routes</b><small>Douyin · Bilibili · YouTube · Xiaohongshu</small></li>
+        <li><b>Shared yt-dlp engine</b><small>generic fallback for other HTTP(S) pages</small></li>
         <li><b>Quality policy</b><small>prefer exact 1080p → best available</small></li>
         <li><b>Sanitized metadata</b><small>signed URLs &amp; secrets never persisted</small></li>
       </ul>
     </div>
     <div class="lane card speech">
       <div class="lane-head"><h2>Speech</h2><span class="tag">timed text</span></div>
-      <p>Build a transcript from real timed evidence, not guessed alignment.</p>
+      <p>Build a transcript from local timed evidence, not guessed alignment.</p>
       <ul class="items">
         <li><b>Platform captions</b><small>human-labelled before automatic</small></li>
+        <li><b>Local subtitle file</b><small>SRT · VTT · ASS</small></li>
         <li><b>faster-whisper</b><small>VAD · word timestamps · CPU fallback</small></li>
-        <li><b>Cloud or local fallback</b><small>SiliconFlow / Whisper CLI</small></li>
-        <li><b>One normalized timeline</b><small>transcript.segments.jsonl</small></li>
+        <li><b>Whisper CLI</b><small>offline second backend</small></li>
       </ul>
     </div>
     <div class="lane card visual">
-      <div class="lane-head"><h2>Visual</h2><span class="tag">evidence modes</span></div>
-      <p>Pick the right visual budget, then produce inspectable, bounded evidence.</p>
+      <div class="lane-head"><h2>Frames</h2><span class="tag">local images</span></div>
+      <p>Sample the timeline and keep a compact, quality-checked image set.</p>
       <ul class="items">
-        <li><b>Quality-checked keyframes</b><small>scene + interval candidates → sharpness / contrast gate</small></li>
-        <li><b>Full-video proxy</b><small>720p · 12 fps · continuous chunks</small></li>
-        <li><b>Agent-selected clips</b><small>timed transcript → selection → deterministic merge</small></li>
-        <li><b>Long transcripts</b><small>hierarchical windows above 30k prompt chars</small></li>
+        <li><b>Scene + interval candidates</b><small>ffmpeg scene detection plus fixed coverage</small></li>
+        <li><b>Quality gate</b><small>sharpness / contrast / exposure score</small></li>
+        <li><b>Nearby refinement</b><small>replace a poor frame, record the real time</small></li>
+        <li><b>Evidence record</b><small>frames.jsonl timestamps, reasons, metrics</small></li>
       </ul>
     </div>
     <div class="lane card trust">
-      <div class="lane-head"><h2>Trust</h2><span class="tag">by design</span></div>
-      <p>Make cost, consent, failure and provenance explicit rather than implicit.</p>
+      <div class="lane-head"><h2>Local evidence</h2><span class="tag">by design</span></div>
+      <p>Keep provenance, failure and reuse explicit without leaving the machine.</p>
       <ul class="items">
-        <li><b>Plan before upload</b><small>exact files, bytes, seconds and limits</small></li>
-        <li><b>Explicit consent gates</b><small>cloud upload · separate public hosting</small></li>
+        <li><b>No cloud calls</b><small>no API keys, no upload plans, no model bills</small></li>
         <li><b>Integrity-checked caches</b><small>source fingerprints + SHA-256 envelopes</small></li>
-        <li><b>Honest states</b><small>done · planned · partial · skipped · failed</small></li>
+        <li><b>Honest states</b><small>done · partial · skipped · failed</small></li>
+        <li><b>Portable records</b><small>relative paths and redacted errors</small></li>
       </ul>
     </div>
   </div>
@@ -103,13 +103,11 @@
       <span class="out-chip final">multimodal_transcript.md</span>
       <span class="out-chip">transcript.segments.jsonl</span>
       <span class="out-chip">frames.jsonl</span>
-      <span class="out-chip">visual_notes.jsonl</span>
-      <span class="out-chip">vision_plan.json</span>
-      <span class="out-chip">clip_selection.json</span>
+      <span class="out-chip">metadata.json</span>
       <span class="out-chip">timings.json</span>
     </div>
   </div>
-  <div class="note"><span>Optional cloud providers: Doubao / LongCat vision · SiliconFlow speech</span><span>No mandatory cloud key for local ASR + local-only runs</span></div>
+  <div class="note"><span>No API keys · No uploads · No paid model calls</span><span>Download once, process everything locally</span></div>
 </div>
 </body>
 </html>

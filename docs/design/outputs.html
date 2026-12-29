@@ -35,8 +35,8 @@
     <div class="meta">DOCS / OUTPUT CONTRACT</div>
   </div>
   <div class="heading">
-    <div><h1>What a run leaves behind.</h1></div>
-    <p class="lead">The Markdown is for humans and downstream Agents. The structured files next to it are the evidence you can re-check, re-run and trust.</p>
+    <div><h1>What a local run leaves behind.</h1></div>
+    <p class="lead">The Markdown is for humans and downstream Agents. The structured files next to it are the local evidence you can re-check, re-run and trust.</p>
   </div>
   <div class="grid">
     <div class="tree">
@@ -44,26 +44,24 @@
       <div>├─ video.mp4 <span class="tag">source</span></div>
       <div>├─ post_caption.txt <span class="tag">platform text</span></div>
       <div>├─ metadata.json <span class="tag">sanitized</span></div>
+      <div>├─ audio.m4a <span class="tag">local audio</span></div>
       <div>├─ transcript.segments.jsonl <span class="tag">timed speech</span></div>
-      <div>├─ frames.jsonl + frames/ <span class="tag">quality checked</span></div>
-      <div>├─ visual_notes.jsonl <span class="tag">observed facts</span></div>
-      <div>├─ vision_plan.json <span class="tag">consent + limits</span></div>
-      <div>├─ clip_selection.json <span class="tag">why these clips</span></div>
-      <div>├─ vision/clips/*.mp4 <span class="tag">bounded evidence</span></div>
+      <div>├─ transcript.faster-whisper.json <span class="tag">raw local engine</span></div>
+      <div>├─ frames/*.jpg + frames.jsonl <span class="tag">quality checked</span></div>
       <div>├─ timings.json <span class="tag">wall clock</span></div>
       <div>└─ <span class="hl">multimodal_transcript.md</span> <span class="tag">handoff</span></div>
       <div class="dim" style="margin-top:14px">No credentials. No signed URLs. No local path leaks.</div>
     </div>
     <div class="chain">
-      <div class="e-card"><span class="n">01</span><div><div class="t">transcript.segments.jsonl</div><div class="d">Millisecond ranges, source backend, timestamp precision, optional word-level spans and probabilities.</div></div></div>
-      <div class="e-card"><span class="n">02</span><div><div class="t">frames.jsonl + visual_notes.jsonl</div><div class="d">Actual timestamps, sampling reason, quality score, visible facts, screen text, actions, clearly separated inferences.</div></div></div>
-      <div class="e-card"><span class="n">03</span><div><div class="t">vision_plan.json + clip_selection.json</div><div class="d">What exactly was sent or would be sent: bytes, duration, model, limits, consent state and selection reasons.</div></div></div>
-      <div class="e-card final"><span class="n">04</span><div><div class="t">multimodal_transcript.md</div><div class="d">The plain-text handoff. Unselected visual ranges and information gaps are printed explicitly — silence is not coverage.</div></div></div>
+      <div class="e-card"><span class="n">01</span><div><div class="t">transcript.segments.jsonl</div><div class="d">Millisecond ranges, local backend, timestamp precision, optional word-level spans and probabilities.</div></div></div>
+      <div class="e-card"><span class="n">02</span><div><div class="t">frames.jsonl + frames/</div><div class="d">Actual timestamps, sampling reason, quality metrics, refinement flag and the relative image path.</div></div></div>
+      <div class="e-card"><span class="n">03</span><div><div class="t">metadata.json + timings.json</div><div class="d">Sanitized source metadata, local stage statuses, media probe facts and wall-clock timings.</div></div></div>
+      <div class="e-card final"><span class="n">04</span><div><div class="t">multimodal_transcript.md</div><div class="d">The plain-text handoff: caption, transcript, keyframe list and information gaps made explicit.</div></div></div>
     </div>
   </div>
   <div class="bottom">
-    <div class="panel"><div class="k">Descriptions stay honest.</div><div class="d">“Model inference” is never promoted to observed fact. Chunk-level ASR is never dressed up as word alignment. Missing cloud visual analysis is reported as a gap.</div></div>
-    <div class="panel"><div class="k">Deterministic reuse</div><div class="d">Result caches carry SHA-256 envelopes; source fingerprints prevent stale reuse after a media file changes. <span class="chips"><span class="chip">asr-cache</span><span class="chip">scene-cache</span><span class="chip">analysis-cache</span></span></div></div>
+    <div class="panel"><div class="k">Descriptions stay honest.</div><div class="d">Keyframes are a sparse sample, not a shot inventory. Segment-level ASR is never dressed up as word alignment. Missing speech or frames are reported as gaps.</div></div>
+    <div class="panel"><div class="k">Deterministic reuse</div><div class="d">ASR result caches carry SHA-256 envelopes; source fingerprints prevent stale reuse after a media file changes. <span class="chips"><span class="chip">asr-cache</span><span class="chip">local files</span><span class="chip">no uploads</span></span></div></div>
   </div>
 </div>
 </body>
