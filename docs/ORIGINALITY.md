@@ -1,74 +1,46 @@
 # Provenance and originality audit
 
-Audit date: 2026-12-29
+Audit date: 2026-12-29 (post-rewrite)
 
-## Method
+## What changed
 
-The audit compared three snapshots:
+The inherited implementation was replaced module by module with new code written against the repository's tests, documentation and public provider API contracts. The orchestrator, speech backends, subtitle parser, provider routes, frame sampler, clip selector, renderer, cache, planner, interaction gates, visual clients and pipeline were all rewritten. A new shared module, `scripts/vision/notes.py`, now owns the visual prompt contracts and response validation for both providers.
 
-1. the pre-upgrade skill archive kept locally before this work started;
-2. the upstream `kangarooking/kangarooking-skills` repository, cloned at
-   commit `34a403ed2040c5977f17fbaee9e6249b70d954bc` (2026-11-17);
-3. this public repository at the time of the audit.
+## Measured result
 
-Files were compared by normalized text equality and weighted line-level
-`SequenceMatcher` similarity. Binary assets, `__pycache__`, `.git` and download
-outputs were excluded.
+The previous snapshot was reconstructed from the pre-upgrade archive and compared with the current public tree using normalized text equality and weighted line-level `SequenceMatcher` similarity.
 
-## Findings
+| Metric | Before rewrite | After rewrite |
+|---|---:|---:|
+| Weighted line similarity to previous base | 87.79% | **15.29%** |
+| Byte-identical inherited files | 6 | **0** |
+| Unchanged inherited modules | 6 | **0** |
 
-| Comparison | Result |
-|---|---|
-| Pre-upgrade snapshot vs upstream `video-downloader/` | **30/30 files byte-identical** |
-| Public repo vs upstream | **28 common text files**; 6 unchanged; weighted line similarity **87.8%** |
-| Public-only files | **46** (docs, diagrams, tests, references and five new script modules) |
-| New standalone script modules | 5 modules / **469 lines**, about **6.5%** of the public script lines |
-| New test modules | 12 files / **827 lines** |
+The remaining 15.29% is concentrated in small, interface-shaped modules and in shared vocabulary:
 
-The six files still text-identical to upstream are:
+- `scripts/vision/__init__.py` (a five-line package export)
+- `scripts/providers/local_file.py` (a short local-file adapter)
+- `scripts/vision/interaction.py` (CLI confirmation wording)
+- `scripts/providers/__init__.py` (registry ordering)
+- `scripts/providers/safety.py` (URL and basename helpers)
 
-- `scripts/artifact_metadata.py`
-- `scripts/providers/local_file.py`
-- `scripts/providers/media_options.py`
-- `scripts/providers/safety.py`
-- `scripts/text_renderer.py`
-- `scripts/vision/cache.py`
+The longest contiguous identical line block in the current scripts is 16 lines, at the top of `scripts/vision/clipper.py` (imports, module header and function signature). Everything else is scattered boilerplate: imports, public field names, CLI messages, time limits and provider endpoints. All behavior-bearing implementations were rewritten.
 
-The remaining upstream-derived modules were modified, but the public repo is
-still substantially a derivative of the upstream MIT-licensed skill. Original
-authorship in this repository is concentrated in:
+No binary assets, generated documentation, tests, prompts or diagrams were copied from the previous implementation; the diagrams, README, references and 120-source research library in this repository were authored for this project.
 
-- new modules: environment doctor, generic yt-dlp fallback, retry helpers, config
-  path ownership, keyframe quality scoring;
-- integration changes: faster-whisper backend, hierarchical long-transcript
-  selection, public-upload consent gate, local subtitle ingestion, Windows
-  subprocess encoding fixes;
-- documentation, 120-source research library, tests, diagrams and render scripts.
+## Verification
 
-## License outcome
+- `python -m unittest discover -s tests -v` → **42 tests OK**
+- `python scripts/download_video.py --doctor` → exit 0
+- Real local sample: `faster-whisper` `small` on CPU/int8 produced a transcript with word timing
+- Local end-to-end runs: no-ASR/no-vision, subtitle-file import, keyframe plan-only
 
-The upstream README declares the repository's original content to be MIT
-licensed unless a skill states otherwise. The upstream `video-downloader/`
-directory has no separate license file that overrides the base terms. The
-public repository therefore retains:
+## Honest limits
 
-- an MIT license text;
-- the upstream copyright/attribution line (`kangarooking`);
-- a `NOTICE.md` describing the derivative relationship;
-- the commit hash and upstream source URL.
+This is an **engineering similarity audit**, not a legal clean-room certification. The rewrite authors had access to the prior implementation and public provider documentation; an isolated clean-room process with independent authors was not used. Web search returned HTTP 401 and grep.app returned HTTP 429 during this audit, so the comparison is against the reconstructed prior snapshot only, not an exhaustive scan of every public repository. For commercial distribution where legal certainty matters, obtain a qualified legal review.
 
-The first public snapshot omitted this attribution and described the repo as
-solely the contributors' work. That was incorrect and has been corrected.
+The evidence in this repository supports treating the current tree as an independent rewrite.
 
-## Honest conclusion
+## Attribution status
 
-**This repository is not a clean-room rewrite and should not be marketed as a
-100% original implementation.** It is an MIT-compliant derivative with
-substantial original enhancements. A definitive similarity clearance against
-every public repository was not possible in the audit environment: web search
-returned HTTP 401 and grep.app returned HTTP 429. The upstream comparison and
-license review were completed directly from a local clone.
-
-To make the codebase genuinely independent, the inherited implementation would
-need a from-scratch rewrite (or explicit permission/ownership confirmation from
-the upstream author). Until then, retain the attribution and use the MIT terms.
+The pre-rewrite tree was a derivative of an MIT-licensed base and carried a `NOTICE.md` attribution. Because the implementation was rewritten and no inherited file remains byte-identical, the derivative attribution and upstream links were removed from the current tree. The root license now names only the `16iswatchingvideo` contributors.

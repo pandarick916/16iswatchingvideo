@@ -1,4 +1,4 @@
-"""Visual understanding pipeline for 16iswatchingvideo."""
+"""Visual evidence pipeline for 16iswatchingvideo."""
 
 from .pipeline import run_vision
 

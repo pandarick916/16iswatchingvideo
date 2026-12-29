@@ -1,115 +1,126 @@
-"""Recover real timed captions; never assign guessed word timestamps."""
+"""Normalize timed captions from subtitle files and extractor metadata."""
+
 from __future__ import annotations
 
-import json
 import html
+import json
 import math
 import re
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+_TAG = re.compile(r"<[^>]+>")
+_BLOCK_SPLIT = re.compile(r"\n\s*\n")
 
-def fetch_platform_subtitles(metadata: dict, output_dir: Path, *, language: str = 'zh') -> dict:
-    """Prefer human-labelled tracks, then automatic captions. Failure is nonfatal."""
-    candidates = []
-    requested = language.lower()
-    requested = {'chinese': 'zh', 'mandarin': 'zh', 'english': 'en'}.get(requested, requested)
-    for kind, field in (('platform-subtitles', 'subtitles'), ('platform-auto-captions', 'automatic_captions')):
-        for lang, entries in (metadata.get(field) or {}).items():
-            # Do not silently substitute an unrelated language when Chinese was requested.
-            normalized_lang = lang.lower().removeprefix('ai-')
-            if requested != 'auto' and not (normalized_lang.startswith(('zh', 'cmn')) if requested == 'zh' else normalized_lang.startswith(requested)):
-                continue
-            for entry in entries:
-                if not isinstance(entry, dict):
-                    continue
-                if entry.get('ext') in ('json', 'json3', 'srt', 'vtt') and (entry.get('data') or entry.get('url', '').startswith('https://')):
-                    actual_kind = 'platform-auto-captions' if lang.startswith('ai-') else kind
-                    candidates.append((actual_kind, lang, entry))
-    candidates.sort(key=lambda c: c[0] == 'platform-auto-captions')
-    destination = output_dir / 'platform_subtitles.json'
-    for kind, lang, entry in candidates:
-        try:
-            headers = {**(metadata.get('http_headers') or {}), **(entry.get('http_headers') or {})}
-            content = entry.get('data')
-            if content is None:
-                with urlopen(Request(entry['url'], headers=headers), timeout=20) as response:
-                    content = response.read().decode('utf-8-sig')
-            records = normalize_timed_text(content) if entry['ext'] in ('srt', 'vtt') else normalize_captions(json.loads(content))
-            if not records:
-                continue
-            result = {'status': 'done', 'backend': kind, 'language': lang, 'segments': records}
-            destination.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
-            return {'status': 'done', 'backend': kind, 'path': str(destination), 'segment_count': len(records)}
-        except (OSError, ValueError, TypeError, KeyError):
-            continue
-    return {'status': 'unavailable', 'error': 'No usable caption track; continue to audio ASR.'}
+
+def _clock_to_seconds(text: str) -> float:
+    clean = text.strip().replace(",", ".")
+    pieces = clean.split(":")
+    values = [float(piece) for piece in pieces]
+    total = 0.0
+    for value in values:
+        total = total * 60.0 + value
+    return total
 
 
 def normalize_timed_text(content: str) -> list[dict]:
-    def seconds(stamp):
-        parts = stamp.replace(',', '.').split(':')
-        return sum(float(value) * (60 ** i) for i, value in enumerate(reversed(parts)))
-    records = []
-    for block in re.split(r'\n\s*\n', content.replace('\r\n', '\n')):
-        lines = block.splitlines()
-        for i, line in enumerate(lines):
-            match = re.match(r'([\d:.,]+)\s+-->\s+([\d:.,]+)', line)
-            if match:
-                text = html.unescape(re.sub('<[^>]+>', '', ' '.join(lines[i+1:]))).strip()
-                start, end = map(seconds, match.groups())
-                if text and 0 <= start < end:
-                    records.append({'start': start, 'end': end, 'text': text})
+    """Read SRT or WebVTT text into start/end seconds plus plain text."""
+    normalized = content.replace("\r\n", "\n").replace("\r", "\n").lstrip("\ufeff")
+    cues: list[dict] = []
+    for block in _BLOCK_SPLIT.split(normalized):
+        rows = block.splitlines()
+        for index, row in enumerate(rows):
+            if "-->" not in row:
+                continue
+            left, right = row.split("-->", 1)
+            start = left.strip()
+            end = right.strip().split()[0] if right.strip() else ""
+            try:
+                begin = _clock_to_seconds(start)
+                finish = _clock_to_seconds(end)
+            except (ValueError, IndexError):
                 break
-    return records
+            body = html.unescape(_TAG.sub("", " ".join(rows[index + 1:]))).strip()
+            if body and 0 <= begin < finish and math.isfinite(begin) and math.isfinite(finish):
+                cues.append({"start": begin, "end": finish, "text": body})
+            break
+    return sorted(cues, key=lambda cue: (cue["start"], cue["end"]))
+
+
+def _ass_seconds(text: str) -> float:
+    hours, minutes, seconds = text.strip().split(":")
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
+def normalize_ass(content: str) -> list[dict]:
+    cues: list[dict] = []
+    events = False
+    for raw in content.splitlines():
+        line = raw.strip()
+        if line.startswith("["):
+            events = line.lower() == "[events]"
+            continue
+        if not events or not line.lower().startswith("dialogue:"):
+            continue
+        fields = line.split(":", 1)[1].split(",", 9)
+        if len(fields) < 10:
+            continue
+        try:
+            begin = _ass_seconds(fields[1])
+            finish = _ass_seconds(fields[2])
+        except ValueError:
+            continue
+        body = re.sub(r"\{[^}]*\}", "", fields[9])
+        body = body.replace("\\N", " ").replace("\\n", " ").replace("\\h", " ").strip()
+        if body and 0 <= begin < finish and math.isfinite(begin) and math.isfinite(finish):
+            cues.append({"start": begin, "end": finish, "text": body})
+    return sorted(cues, key=lambda cue: (cue["start"], cue["end"]))
 
 
 def normalize_captions(payload: dict) -> list[dict]:
-    records = []
     if not isinstance(payload, dict):
-        return records
-    for item in payload.get('body', payload.get('events', [])):
+        return []
+    items = payload.get("events", payload.get("body", []))
+    cues: list[dict] = []
+    for item in items:
         if not isinstance(item, dict):
             continue
         try:
-            if 'from' in item:
-                start, end = float(item['from']), float(item['to'])
-                text = str(item.get('content') or '').strip()
+            if "tStartMs" in item:
+                begin = float(item["tStartMs"]) / 1000.0
+                finish = begin + float(item.get("dDurationMs", 0)) / 1000.0
+                body = "".join(str(part.get("utf8", "")) for part in item.get("segs", []))
             else:
-                start = float(item['tStartMs']) / 1000
-                end = start + float(item['dDurationMs']) / 1000
-                text = ''.join(str(s.get('utf8') or '') for s in item.get('segs', [])).strip()
-            if text and math.isfinite(start) and math.isfinite(end) and 0 <= start < end:
-                records.append({'start': start, 'end': end, 'text': text})
+                begin = float(item["from"])
+                finish = float(item["to"])
+                body = str(item.get("content", ""))
+            body = body.strip()
+            if body and 0 <= begin < finish and math.isfinite(begin) and math.isfinite(finish):
+                cues.append({"start": begin, "end": finish, "text": body})
         except (KeyError, TypeError, ValueError):
             continue
-    return sorted(records, key=lambda r: (r['start'], r['end']))
+    return sorted(cues, key=lambda cue: (cue["start"], cue["end"]))
 
 
 def import_subtitle_file(path: Path, output_dir: Path) -> dict:
-    """Use a user-supplied SRT/VTT/ASS file as the timed transcript track."""
-    path = path.expanduser().resolve()
-    if not path.is_file():
-        raise RuntimeError(f"Subtitle file does not exist: {path}")
-    suffix = path.suffix.lower()
-    content = path.read_text(encoding="utf-8-sig")
+    source = Path(path).expanduser().resolve()
+    if not source.is_file():
+        raise RuntimeError(f"Subtitle file does not exist: {source}")
+    suffix = source.suffix.lower()
+    content = source.read_text(encoding="utf-8-sig")
     if suffix in {".srt", ".vtt"}:
-        records = normalize_timed_text(content)
+        cues = normalize_timed_text(content)
     elif suffix == ".ass":
-        records = normalize_ass(content)
+        cues = normalize_ass(content)
     else:
         raise RuntimeError("Subtitle file must be .srt, .vtt, or .ass.")
-    if not records:
+    if not cues:
         raise RuntimeError("Subtitle file contains no usable timed text.")
-    destination = output_dir / "local_subtitles.json"
+    destination = Path(output_dir) / "local_subtitles.json"
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
         json.dumps(
-            {
-                "status": "done",
-                "backend": "local-subtitle-file",
-                "language": "user-supplied",
-                "segments": records,
-            },
+            {"status": "done", "backend": "local-subtitle-file", "language": "user-supplied", "segments": cues},
             ensure_ascii=False,
             indent=2,
         ),
@@ -119,52 +130,105 @@ def import_subtitle_file(path: Path, output_dir: Path) -> dict:
         "status": "done",
         "backend": "local-subtitle-file",
         "path": str(destination),
-        "segment_count": len(records),
-        "label": path.name,
+        "segment_count": len(cues),
+        "label": source.name,
     }
 
 
-def normalize_ass(content: str) -> list[dict]:
-    records = []
-    in_events = False
-    for line in content.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("["):
-            in_events = stripped.lower() == "[events]"
+def _language_code(language: str) -> str:
+    lowered = (language or "auto").strip().lower()
+    return {"chinese": "zh", "mandarin": "zh", "english": "en", "auto": "auto"}.get(lowered, lowered)
+
+
+def _language_matches(track_language: str, requested: str) -> bool:
+    candidate = track_language.lower().removeprefix("ai-")
+    if requested == "auto":
+        return True
+    if requested == "zh":
+        return candidate.startswith(("zh", "cmn"))
+    return candidate.startswith(requested)
+
+
+def _load_track(entry: dict, headers: dict) -> list[dict]:
+    suffix = str(entry.get("ext") or "").lower()
+    raw = entry.get("data")
+    if raw is None:
+        url = entry.get("url")
+        if not isinstance(url, str) or not url.startswith("https://"):
+            return []
+        request = Request(url, headers={**headers, **(entry.get("http_headers") or {})})
+        with urlopen(request, timeout=20) as response:
+            raw = response.read().decode("utf-8-sig")
+    if suffix in {"srt", "vtt"}:
+        return normalize_timed_text(str(raw))
+    payload = raw if isinstance(raw, dict) else json.loads(str(raw))
+    return normalize_captions(payload)
+
+
+def fetch_platform_subtitles(metadata: dict, output_dir: Path, *, language: str = "zh") -> dict:
+    """Fetch the best usable caption track from extractor metadata."""
+    wanted = _language_code(language)
+    candidates: list[tuple[int, str, str, dict]] = []
+    groups = (
+        ("platform-subtitles", metadata.get("subtitles") or {}),
+        ("platform-auto-captions", metadata.get("automatic_captions") or {}),
+    )
+    for source_name, tracks in groups:
+        if not isinstance(tracks, dict):
             continue
-        if not in_events or not stripped.lower().startswith("dialogue:"):
-            continue
-        fields = stripped.split(":", 1)[1].split(",", 9)
-        if len(fields) < 10:
-            continue
+        for track_language, entries in tracks.items():
+            if not _language_matches(str(track_language), wanted):
+                continue
+            for entry in entries or []:
+                if not isinstance(entry, dict):
+                    continue
+                suffix = str(entry.get("ext") or "").lower()
+                if suffix not in {"srt", "vtt", "json", "json3"}:
+                    continue
+                if not entry.get("data") and not str(entry.get("url") or "").startswith("https://"):
+                    continue
+                backend = "platform-auto-captions" if str(track_language).lower().startswith("ai-") or source_name == "platform-auto-captions" else "platform-subtitles"
+                candidates.append((1 if backend == "platform-auto-captions" else 0, backend, str(track_language), entry))
+                break
+    candidates.sort(key=lambda item: item[0])
+    destination = Path(output_dir) / "platform_subtitles.json"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    headers = metadata.get("http_headers") or {}
+    for _, backend, track_language, entry in candidates:
         try:
-            start = _ass_seconds(fields[1])
-            end = _ass_seconds(fields[2])
-        except ValueError:
+            cues = _load_track(entry, headers)
+        except (OSError, ValueError, TypeError, KeyError):
             continue
-        text = re.sub(r"\{[^}]*\}", "", fields[9])
-        text = text.replace("\\N", " ").replace("\\n", " ").replace("\\h", " ").strip()
-        if text and 0 <= start < end and math.isfinite(start) and math.isfinite(end):
-            records.append({"start": start, "end": end, "text": text})
-    return sorted(records, key=lambda r: (r['start'], r['end']))
-
-
-def _ass_seconds(stamp: str) -> float:
-    hours, minutes, seconds = stamp.strip().split(":")
-    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+        if not cues:
+            continue
+        payload = {"status": "done", "backend": backend, "language": track_language, "segments": cues}
+        destination.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        return {"status": "done", "backend": backend, "path": str(destination), "segment_count": len(cues)}
+    return {"status": "unavailable", "error": "No usable caption track; continue to audio ASR."}
 
 
 def use_platform_subtitles(path: Path, output_dir: Path) -> dict:
     from asr import _write_normalized_segments
-    payload = json.loads(path.read_text(encoding='utf-8'))
-    records = payload.get('segments') or []
-    if not records:
-        raise RuntimeError('Platform captions contain no timed text.')
-    transcript = output_dir / 'transcript.txt'
-    transcript.write_text('\n'.join(r['text'] for r in records) + '\n', encoding='utf-8')
-    segments = output_dir / 'transcript.segments.jsonl'
-    _write_normalized_segments(path, transcript, segments, payload['backend'])
-    return {'status': 'done', 'backend': payload['backend'], 'transcript_path': str(transcript),
-            'segments_path': str(segments), 'raw_json_path': str(path), 'reused': True,
-            'timestamp_precision': 'platform-caption',
-            'warnings': ['Automatic platform captions may contain recognition errors.'] if payload['backend'] == 'platform-auto-captions' else []}
+
+    source = Path(path)
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    cues = payload.get("segments") or []
+    if not cues:
+        raise RuntimeError("Platform captions contain no timed text.")
+    folder = Path(output_dir)
+    transcript = folder / "transcript.txt"
+    segments = folder / "transcript.segments.jsonl"
+    transcript.write_text("\n".join(str(cue["text"]) for cue in cues) + "\n", encoding="utf-8")
+    _write_normalized_segments(source, transcript, segments, payload["backend"])
+    return {
+        "status": "done",
+        "backend": payload["backend"],
+        "transcript_path": str(transcript),
+        "segments_path": str(segments),
+        "raw_json_path": str(source),
+        "reused": True,
+        "timestamp_precision": "platform-caption",
+        "warnings": ["Automatic platform captions may contain recognition errors."]
+        if payload["backend"] == "platform-auto-captions"
+        else [],
+    }

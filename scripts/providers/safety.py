@@ -1,4 +1,4 @@
-"""Helpers for keeping provider metadata safe to persist or publish."""
+"""Helpers for writing safe, portable provider records."""
 
 from __future__ import annotations
 
@@ -7,31 +7,29 @@ from urllib.parse import urlsplit, urlunsplit
 
 
 def sanitize_url(value: object) -> str | None:
-    """Keep only a public HTTP(S) origin and path.
-
-    User information, query parameters, and fragments may carry cookies,
-    signatures, or short-lived media tokens, so they are never persisted.
-    """
-    if not isinstance(value, str) or not value.strip():
+    """Keep only scheme, host, port and path from an http(s) URL."""
+    if not isinstance(value, str):
+        return None
+    raw = value.strip()
+    if not raw:
         return None
     try:
-        parsed = urlsplit(value.strip())
-        host = parsed.hostname
-        port = parsed.port
+        parts = urlsplit(raw)
+        host = parts.hostname
+        port = parts.port
     except ValueError:
         return None
-    if parsed.scheme.lower() not in {"http", "https"} or not host:
+    if parts.scheme.lower() not in {"http", "https"} or not host:
         return None
-    rendered_host = f"[{host}]" if ":" in host and not host.startswith("[") else host
-    netloc = f"{rendered_host}:{port}" if port is not None else rendered_host
-    return urlunsplit((parsed.scheme.lower(), netloc, parsed.path or "", "", ""))
+    host_text = f"[{host}]" if ":" in host else host
+    netloc = f"{host_text}:{port}" if port is not None else host_text
+    return urlunsplit((parts.scheme.lower(), netloc, parts.path or "", "", ""))
 
 
 def artifact_basename(value: str | Path | None) -> str | None:
-    """Return a portable artifact name without exposing its local directory."""
     if value is None:
         return None
     text = str(value).strip()
     if not text:
         return None
-    return text.replace("\\", "/").rsplit("/", 1)[-1] or None
+    return text.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1] or None

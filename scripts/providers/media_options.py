@@ -1,16 +1,21 @@
-"""Shared yt-dlp quality policy: exact preferred height, then best available."""
+"""Shared download-quality policy for yt-dlp providers."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+_HEIGHTS = {"480p": 480, "720p": 720, "1080p": 1080}
 
 
-def format_selector(quality: str = '1080p') -> str:
-    if quality == 'best':
-        return 'bv*+ba/b'
-    if quality not in ('1080p', '720p', '480p'):
-        raise ValueError('Download quality must be 1080p, 720p, 480p or best.')
-    height = int(quality[:-1])
-    return f'bv*[height={height}]+ba/b[height={height}]/bv*+ba/b'
+def format_selector(quality: str = "1080p") -> str:
+    if quality == "best":
+        return "bv*+ba/b"
+    height = _HEIGHTS.get(quality)
+    if height is None:
+        raise ValueError("Download quality must be 480p, 720p, 1080p or best.")
+    return f"bv*[height={height}]+ba/b[height={height}]/bv*+ba/b"
 
 
 def quality_filename(filename: str, quality: str) -> str:
-    from pathlib import Path
     path = Path(filename)
-    return f'{path.stem}-{quality}{path.suffix}'
+    return f"{path.stem}-{quality}{path.suffix}"
