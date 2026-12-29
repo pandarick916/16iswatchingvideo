@@ -1,6 +1,6 @@
 ---
 name: 16iswatchingvideo
-description: Download or open a video, transcribe speech locally, extract quality-checked keyframes, and emit a timestamped Markdown handoff. Local-only processing: no cloud ASR, no visual model, no API keys. Use for Douyin, Bilibili, YouTube, Xiaohongshu, any yt-dlp-supported URL, or local video files.
+description: Download or open a video, transcribe speech locally, extract quality-checked keyframes, and emit a timestamped Markdown handoff. Local-only processing with no cloud ASR, no visual model and no API keys. Use for Douyin, Bilibili, YouTube, Xiaohongshu, any yt-dlp-supported URL, or local video files.
 ---
 
 # 16iswatchingvideo
